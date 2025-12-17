@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kredit Monitoring</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="authPage">
+    <div class="auth-box">
+      <div class="auth-header"><h1>KreditMonitoring</h1><p>Kredit boshqaruvi</p></div>
+      <div class="auth-body">
+        <div class="input-group"><i class="fas fa-user"></i><input type="text" id="username" placeholder="Login"></div>
+        <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="password" placeholder="Parol"></div>
+        <div class="input-group" id="fullNameGroup" style="display:none;"><i class="fas fa-id-card"></i><input type="text" id="fullName" placeholder="Ism Familya"></div>
+        <button class="btn-full" id="authBtn">Kirish</button>
+        <div class="toggle-text">Hisobingiz yo'qmi? <span id="toggleLink">Ro'yxatdan o'tish</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="dashboard">
+    <div class="sidebar">
+      <div class="logo"><i class="fas fa-university"></i> KreditMonitor</div>
+
+      <!-- MIJOZ MENYUSI -->
+      <div class="nav-item active" data-section="home"><i class="fas fa-home"></i> Bosh sahifa</div>
+      <div class="nav-item" data-section="apply"><i class="fas fa-file-alt"></i> Kredit olish</div>
+      <div class="nav-item" data-section="mycredits"><i class="fas fa-credit-card"></i> Kreditlarim</div>
+      <div class="nav-item" data-section="chat"><i class="fas fa-comments"></i> Admin bilan aloqa</div>
+      <!-- Xabarnomalar bo‘limi -->
+       <div class="nav-item" data-section="payments">
+  <i class="fas fa-money-bill-wave"></i> To‘lov qilish
+</div>
+<div class="nav-item" data-section="notifications">
+  <i class="fas fa-bell"></i> Xabarnomalar
+</div>
+      <!-- ADMIN MENYUSI -->
+      <div class="nav-item" id="adminPending" data-section="pending" style="display:none;"><i class="fas fa-clock"></i> Kutilyotgan arizalar</div>
+      <div class="nav-item" id="adminRemind" data-section="remind" style="display:none;"><i class="fas fa-paper-plane"></i> To‘lov eslatma</div>
+      <div class="nav-item" id="adminChat" data-section="adminchat" style="display:none;"><i class="fas fa-comment-dots"></i> Mijozlar bilan chat</div>
+      <div class="nav-item" id="adminDirect" data-section="direct" style="display:none;"><i class="fas fa-plus-circle"></i> To‘g‘ridan kredit berish</div>
+      <div class="nav-item" id="adminActive" data-section="active" style="display:none;"><i class="fas fa-check-circle"></i> Faol kreditlar</div>
+      <div class="nav-item" id="adminPayments" data-section="adminpayments" style="display:none;">
+  <i class="fas fa-hand-holding-usd"></i> Mijoz nomidan to‘lov
+</div>
+      <div class="nav-item" id="adminPaymentHistory" data-section="paymenthistory" style="display:none;">
+  <i class="fas fa-history"></i> To‘lovlar tarixi
+</div>
+    </div>
+
+    <div class="main-content">
+      <div class="topbar">
+        <div>Salom, <span id="welcomeUser"></span>!</div>
+        <div class="logout-btn" onclick="logout()">Chiqish</div>
+      </div>
+
+      <!-- BO‘LIMLAR -->
+      <div id="home" class="section active">
+        <div class="grid">
+
+
+    <!-- MIJOZ UCHUN YANGI KARTOCHKALAR -->
+
+
+
+  
+
+    <div class="card" id="clientTotalDebtCard">
+      <h3>Umumiy qarz</h3>
+      <div class="stat-big" id="totalDebt">0 so‘m</div>
+    </div>
+
+    <div class="card" id="nextPaymentCard">
+      <h3>Keyingi to‘lov sanasi</h3>
+      <div class="stat-big" id="nextPaymentDate">—</div>
+    </div>
+
+    <div class="card" id="nextMonthlyCard">
+      <h3>Keyingi oylik to‘lov</h3>
+      <div class="stat-big" id="nextMonthlyPayment">0 so‘m</div>
+    </div>
+
+    <div class="card" id="paidMonthsCard">
+      <h3>To‘langan oylar</h3>
+      <div class="stat-big" id="paidMonthsProgress">0 / 0</div>
+      <div style="margin-top:10px; background:#e2e8f0; border-radius:10px; height:12px; overflow:hidden;">
+        <div id="paidMonthsBar" style="width:0%; height:100%; background:var(--success); transition:width 0.6s ease;"></div>
+      </div>
+    </div>
+
+    <div class="card" id="totalPaidCard">
+      <h3>Jami to‘langan summa</h3>
+      <div class="stat-big" id="totalPaidAmount">0 so‘m</div>
+    </div>
+          <!-- ADMIN UCHUN YANGI STATISTIKA (faqat admin ko‘radi) -->
+<div class="card" id="totalClientsCard" style="display:none;">
+  <h3>Jami mijozlar</h3>
+  <div class="stat-big" id="totalClients">0</div>
+</div>
+<div class="card" id="todayIncomeCard" style="display:none;">
+  <h3>Bugungi tushum</h3>
+  <div class="stat-big" id="todayIncome">0 so‘m</div>
+</div>
+<div class="card" id="lateCreditsCard" style="display:none;">
+  <h3>Kechiktirilgan to‘lovlar</h3>
+  <div class="stat-big" id="lateCredits">0</div>
+</div>
+<div class="card" id="totalIncomeCard" style="display:none;">
+  <h3>Umumiy tushum</h3>
+  <div class="stat-big" id="totalIncome">0 so‘m</div>
+</div>
+        </div>
+      </div>
+      <div id="payments" class="section">
+  <h2>To‘lovlar</h2>
+  <div id="paymentCreditsList"></div>
+</div>
+
+      <div id="apply" class="section">
+        <div class="card">
+          <h2>Yangi kredit uchun ariza</h2>
+          <div class="form-grid">
+            <input type="number" id="applyAmount" placeholder="Summa (so'mda)">
+            <input type="number" id="applyMonths" placeholder="Necha oyga">
+            <input type="text" id="applyPurpose" placeholder="Maqsad">
+          </div>
+          <button class="btn-full" onclick="submitApplication()">Arizani yuborish</button>
+        </div>
+      </div>
+
+      <div id="mycredits" class="section"><h2>Mening kreditlarim</h2><div id="myCreditsList"></div>
+    
+    </div>
+      <div id="chat" class="section"><div class="chat-container"><div class="chat-messages" id="chatMessages"></div><div class="chat-input"><input type="text" id="chatInput" placeholder="Xabar..." onkeypress="if(event.key==='Enter') sendMessage()"><button onclick="sendMessage()">Yuborish</button></div></div></div>
+      
+<div id="notifications" class="section">
+  <h2>Xabarnomalar</h2>
+  <div id="notificationsList"></div>
+</div>
+      <!-- ADMIN BO‘LIMLARI -->
+      <div id="pending" class="section"><h2>Kutilyotgan arizalar</h2><table id="pendingTable"><thead><tr><th>ID</th><th>Mijoz</th><th>Summa</th><th>Muddat</th><th>Maqsad</th><th>Sana</th><th>Amal</th></tr></thead><tbody></tbody></table></div>
+      <div id="remind" class="section">
+    <div class="card">
+    <h2>To‘lov eslatma</h2>
+    
+    <!-- YANGI: Avtomatik eslatmalar ro'yxati -->
+    <h3 style="margin:20px 0 10px;">Eslatma kerak bo‘lgan mijozlar (to‘lovga 3 kun qoldi)</h3>
+    <div id="autoRemindList" style="margin-bottom:30px;"></div>
+
+    <!-- QO‘LDA ESLATMA -->
+    <h3>QO‘lda eslatma yuborish</h3>
+    <select id="remindClient"></select>
+    <textarea id="remindMessage" placeholder="Xabar matni (majburiy emas, bo‘sh qoldirsangiz standart xabar yuboriladi)"></textarea>
+    <button class="btn-full" onclick="sendReminder()">Yuborish</button>
+    </div>
+      </div>
+      <div id="adminchat" class="section"><div class="card"><h2>Mijozlar bilan chat</h2><select id="chatClientSelect" onchange="loadAdminChat(this.value)"></select><div class="chat-container" id="adminChatContainer" style="display:none;"><div class="chat-messages" id="adminChatMessages"></div><div class="chat-input"><input type="text" id="adminChatInput" placeholder="Javob..." onkeypress="if(event.key==='Enter') sendAdminMessage()"><button onclick="sendAdminMessage()">Yuborish</button></div></div></div></div>
+      <div id="direct" class="section"><div class="card"><h2>To‘g‘ridan kredit berish</h2><input type="text" id="directClient" placeholder="Mijoz login"><input type="number" id="directAmount" placeholder="Summa"><input type="number" id="directMonths" placeholder="Necha oy"><button class="btn-full" onclick="directCredit()">Berish</button></div></div>
+      <div id="active" class="section"><h2>Faol kreditlar</h2> 
+        <div class="input-group" style="max-width:400px; margin-bottom:20px;">
+  <i class="fas fa-search"></i>
+  <input type="text" id="activeSearchInput" placeholder="Mijoz login bo'yicha qidirish..." onkeyup="searchActiveCredits()">
+
+
+
+  <!-- YANGI: Status tugmalari -->
+ <div style="margin:20px 0; display:flex; gap:12px; flex-wrap:wrap;">
+    <button class="btn-full" style="background:#6b7280;" onclick="showCredits('all')">Barchasi</button>
+    <button class="btn-full" style="background:#10b981;" onclick="showCredits('on-time')">Vaqtida</button>
+    <button class="btn-full" style="background:#f59e0b;" onclick="showCredits('soon')">Yaqinlashmoqda</button>
+    <button class="btn-full" style="background:#ef4444;" onclick="showCredits('late')">Kechikkan</button>
+    <button class="btn-full" style="background:#3730a3;" onclick="showCredits('paid')">To‘langan</button>
+  </div>
+
+  <div id="activeCreditsList"></div>
+
+          <!-- STATUS BADGE QO‘SHILGAN MISOL -->
+
+</div>
+        <div id="activeLoansList"> 
+  </div>
+
+  <div id="activeCreditsList"></div> <div id="activeCreditsList"></div></div>
+      <!-- ADMIN UCHUN: Mijoz nomidan to‘lov qilish -->
+<div id="adminpayments" class="section">
+  <div class="card">
+    <h2>Mijoz nomidan to‘lov qilish</h2>
+    <select id="adminPaymentClient" onchange="loadAdminPaymentCredits(this.value)"></select>
+    <div id="adminPaymentCreditsList" style="margin-top:20px;"></div>
+  </div>
+</div>
+      <div id="paymenthistory" class="section">
+        <h2>To‘lovlar tarixi</h2>
+          <table id="paymentHistoryTable">
+            <thead>
+            <tr>
+              <th>Sana</th>
+              <th>Mijoz</th>
+              <th>Kredit ID</th>
+              <th>To‘langan summa</th>
+              <th>Izoh</th>
+            </tr>
+            </thead>
+    <tbody></tbody>
+  </table>
+</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
